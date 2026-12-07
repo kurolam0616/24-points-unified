@@ -83,7 +83,7 @@ tests/           邏輯測試（node --test，直接跑 .ts）
 | PWA 離線 | 裝好 SW 後**斷網重載仍可玩**，`evidence/11-offline-pwa.png` |
 | Linux 桌面版實際啟動 | 已用 xvfb 跑起，`evidence/10-desktop-linux.png` |
 | Windows exe | 已打包（含 .ico），**未在 Windows 機器上啟動過** |
-| Android APK | 已編譯並上傳 release（正名版 + 並存版，各 1.98 MB，`assembleRelease` 簽章）；manifest／簽章／內嵌 web assets／自適應圖示已驗，未在裝置啟動 |
+| Android APK | 已編譯並上傳 release（正名版 + 並存版，各 1.98 MB，`assembleRelease` 簽章）；manifest／簽章／內嵌 web assets／自適應圖示已驗，**兩個 APK 均已在實機側載安裝成功（2026-12-07，使用者確認）**；遊戲畫面未由我驗證 |
 
 誠實標註：Windows 與 Android 兩個產物是「打包得出來」而不是「在這台機器上跑過」。第一次在真機／真 Windows 上開，請當作首測。
 
