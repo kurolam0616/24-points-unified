@@ -70,8 +70,9 @@ tests/           邏輯測試（node --test，直接跑 .ts）
 |---|---|
 | 邏輯測試（11 項） | 全過 |
 | 與 TSP 原版對照 | 1820/1820 手牌一致、19/19 求值例子一致 |
-| 網頁 `dist/` 冒煙（15 檢查） | 全過，`evidence/01…09` |
-| 單檔 `file://` 冒煙 | 同一套 15 檢查全過 |
+| 網頁 `dist/` 冒煙（18 檢查） | 全過，`evidence/01…09` |
+| 單檔 `file://` 冒煙 | 同一套檢查全過（不含 service worker 那 3 項） |
+| PWA 離線 | 裝好 SW 後**斷網重載仍可玩**，`evidence/11-offline-pwa.png` |
 | Linux 桌面版實際啟動 | 已用 xvfb 跑起，`evidence/10-desktop-linux.png` |
 | Windows exe | 已打包（含 .ico），**未在 Windows 機器上啟動過** |
 | Android APK | 專案已生成，**未在本機編譯過**（缺 JDK/SDK）；CI 會產出 |

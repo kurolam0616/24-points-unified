@@ -263,6 +263,36 @@ const clickAt = async (page, r) => {
   await page.close();
 }
 
+// ── PWA offline: install the service worker, go offline, reload ──
+// Only meaningful over http(s); the single-file build has no service worker.
+if (!useFile) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto(`${base}/index.html?seed=${seed}`, { waitUntil: 'load' });
+  const active = await page
+    .evaluate(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const reg = await navigator.serviceWorker.ready;
+      return Boolean(reg.active);
+    })
+    .catch(() => false);
+  check(active, 'service worker installs');
+  await page.reload({ waitUntil: 'load' });
+  await context.setOffline(true);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => Boolean(globalThis.__24points), null, { timeout: 8000 }).catch(() => {});
+  const offlineOk = await page
+    .evaluate(() => Boolean(globalThis.__24points) && document.getElementById('game').width > 0)
+    .catch(() => false);
+  check(offlineOk, 'reloads and runs with the network switched off');
+  await page.screenshot({ path: join(out, '11-offline-pwa.png') });
+  await context.setOffline(false);
+  check(errors.length === 0, `offline run: no page errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);
+  await context.close();
+}
+
 await browser.close();
 if (!useFile) server.close();
 

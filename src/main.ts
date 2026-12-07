@@ -70,6 +70,16 @@ function frame(now: number): void {
 app.draw();
 requestAnimationFrame(frame);
 
+// PWA: cache everything on first load so the installed app runs offline.
+// Not registered for file:// (the single-file build is offline by construction).
+if ('serviceWorker' in navigator && globalThis.location?.protocol.startsWith('http')) {
+  globalThis.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* offline support is a bonus, never a requirement to play */
+    });
+  });
+}
+
 // Small hook so the smoke test (and a curious player) can read state without
 // scraping pixels. Read-only.
 (globalThis as unknown as Record<string, unknown>).__24points = {
