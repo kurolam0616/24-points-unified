@@ -24,7 +24,7 @@ body {
 
 body {
   display: block;
-  font-family: 'NotoTC', system-ui, sans-serif;
+  font-family: 'NotoTC', 'NotoSym', system-ui, sans-serif;
 }
 
 #game {
@@ -38,14 +38,30 @@ body {
 
 @font-face {
   font-family: 'NotoTC';
-  src: url('./assets/fonts/NotoTC-Regular.ttf') format('truetype');
+  src: url('./assets/fonts/NotoTC-Regular.otf') format('opentype');
   font-weight: 400;
   font-display: block;
 }
 
 @font-face {
   font-family: 'NotoTC';
-  src: url('./assets/fonts/NotoTC-Bold.ttf') format('truetype');
+  src: url('./assets/fonts/NotoTC-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-display: block;
+}
+
+/* Card suits, check marks and two stray symbols live in DejaVu, not in Noto
+   Sans TC. Listing it second makes the pair behave as one font. */
+@font-face {
+  font-family: 'NotoSym';
+  src: url('./assets/fonts/NotoSym-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'NotoSym';
+  src: url('./assets/fonts/NotoSym-Bold.ttf') format('truetype');
   font-weight: 700;
   font-display: block;
 }

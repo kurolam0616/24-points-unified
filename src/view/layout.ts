@@ -92,11 +92,11 @@ function landscape(w: number, h: number): Layout {
   const ops: Rect[] = [];
   const pitch = 104;
   const opsX = (1280 - 8 * pitch) / 2;
-  for (let i = 0; i < 8; i++) ops.push(R(opsX + i * pitch, 492, 96, 68));
+  for (let i = 0; i < 8; i++) ops.push(R(opsX + i * pitch, 490, 96, 72));
 
   const actW = 300;
   const actX = (1280 - (actW * 2 + 30)) / 2;
-  const actions = [R(actX, 574, actW, 66), R(actX + actW + 30, 574, actW, 66)];
+  const actions = [R(actX, 578, actW, 66), R(actX + actW + 30, 578, actW, 66)];
 
   return {
     mode: 'landscape',
@@ -118,7 +118,7 @@ function landscape(w: number, h: number): Layout {
     actionsSize: 25 * s,
     msg: { x: X(640), y: Y(654), size: 22 * s },
     progress: null,
-    histToggle: R(14, 662, 250, 46),
+    histToggle: R(14, 660, 250, 48),
     help: { x: X(1280 - 24), y: Y(718), size: 20 * s },
     historyPanel: R(260, 80, 760, 560),
     menu: {

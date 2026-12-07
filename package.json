@@ -20,7 +20,13 @@
     "android:add": "node scripts/android.mjs add",
     "android:sync": "node scripts/android.mjs sync",
     "android:apk": "node scripts/android.mjs apk",
-    "verify": "npm test && npm run build:all && npm run shot && npm run shot:single"
+    "verify": "npm test && npm run font:check && npm run gate:geometry && npm run build:all && npm run shot && npm run shot:single && npm run gate:fit && npm run gate:behaviour",
+    "font:build": "python3 scripts/font_build.py",
+    "font:check": "node scripts/font_check.mjs",
+    "gate:geometry": "node scripts/gates/geometry.mjs",
+    "gate:fit": "node scripts/gates/fit.mjs",
+    "gate:behaviour": "node scripts/gates/behaviour.mjs",
+    "gate:ui": "npm run gate:geometry && npm run font:check && npm run build && npm run gate:fit && npm run gate:behaviour"
   },
   "devDependencies": {
     "@capacitor/android": "^9.1.0",

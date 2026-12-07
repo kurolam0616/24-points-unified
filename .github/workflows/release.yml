@@ -21,10 +21,16 @@ jobs:
       - run: npm ci
       - run: npm run icons
       - run: npm test
+      # Fonts are committed; this checks every drawable character is in them.
+      - run: npm run font:check
+      - run: npm run gate:geometry
       - run: npm run build:all
       - run: npx playwright install --with-deps chromium
       - run: node scripts/shot.mjs dist
       - run: node scripts/shot.mjs dist-single
+      # Layout + behaviour gates run against the real build in a real browser.
+      - run: npm run gate:fit
+      - run: npm run gate:behaviour
       - uses: actions/upload-artifact@v4
         with:
           name: 24points-web

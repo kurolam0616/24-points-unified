@@ -29,7 +29,7 @@ export const C = {
 export type Align = 'left' | 'center' | 'right';
 export type Baseline = 'top' | 'middle' | 'bottom';
 
-const FAMILY = '"NotoTC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
+const FAMILY = '"NotoTC", "NotoSym", system-ui, sans-serif';
 
 export function font(size: number, bold = false): string {
   return `${bold ? '700' : '400'} ${Math.max(8, Math.round(size))}px ${FAMILY}`;

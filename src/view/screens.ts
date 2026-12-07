@@ -808,6 +808,18 @@ export class App {
       }
     }
 
+    // A phone held sideways is the tightest target layout; say so once, quietly.
+    if (this.coarsePointer && L.mode === 'landscape' && !st.gameOver) {
+      drawText(ctx, tr(this.lang, 'rotate_hint'), {
+        size: L.help.size * 0.92,
+        color: C.orange,
+        x: L.help.x,
+        y: L.help.y - L.help.size * 1.5,
+        align: 'right',
+        baseline: 'bottom',
+      });
+    }
+
     // ── 13-round strip: what is done, what went wrong, where we are ──
     if (L.progress) {
       const dot = L.progress.size;

@@ -110,7 +110,20 @@
 | 解析度 | 固定 1280×720 | 橫向 1280×720（比例鎖定）；直向 720 寬、高度跟隨裝置，垂直居中 | 手機直向也要能玩，不留一大條空帶 |
 | 圖示 | icon.png | 同一個來源生成 PNG／ICO／Android 各密度 | 一個圖走四個平台 |
 
-## 8. 一致性驗證（每次改規則都要重跑）
+## 8. 字型與版面門檻（出貨前必過）
+
+三個門檻都放在 `scripts/`，`npm run verify` 會依序跑完：
+
+| 門檻 | 指令 | 失敗條件 |
+|---|---|---|
+| 字型覆蓋 | `npm run font:check` | 任何會被畫出的字元不在內嵌字型裡（否則靠 OS fallback，三平台字形不同，或直接豆腐） |
+| 幾何 | `npm run gate:geometry` | 內容超出邊界、底部留白 >22%、卡牌比例 ≠0.71、運算元鍵 <6 mm、紀錄鍵 <4 mm、說明文字 <1.7 mm |
+| 逐字貼合 | `npm run gate:fit` | 中／英 × 精細／觸控指標 × 4 解析度，任何標籤量出寬度大於它的框 |
+| 行為探針 | `npm run gate:behaviour` | 死輸入、靜音不可見、觸控機種收到鍵盤提示、結算卡可被 350 ms 內的按鍵跳過 |
+
+字型是**子集化後入庫**的：`NotoTC-{Regular,Bold}.otf`（CJK＋全角標點）＋ `NotoSym-{Regular,Bold}.ttf`（♠♥♦♣ ✓ ✕ ✦ 這些 Noto 沒有的符號）。改文案後若加了新字，`font:check` 會列出缺字；跑 `npm run font:build`（需要 `python3-fonttools`，只有維護字型時才需要）重新產生。
+
+## 9. 一致性驗證（每次改規則都要重跑）
 
 ```bash
 npm test            # 邏輯單元測試（牌組、驗證、求值、計分、鎖定、13 回合）
@@ -119,6 +132,6 @@ npm run shot        # 用真瀏覽器開 dist/ 跑流程並截圖
 npm run shot:single # 同一套檢查跑單檔離線版（file://）
 ```
 
-版面與用字的回歸門檻（0 溢出才算過）在 `/workspace/05-shots/24points/`：`measure_layout.mjs`、`measure_fit.mjs`、`probe_behaviour.mjs`；對應的 review 文件在 `/workspace/03-deliverables/docs/24points/ui-controls-review-1.0.md`。
+版面與用字的回歸門檻在 repo 內 `scripts/gates/`（幾何、逐字貼合、行為探針），字型覆蓋在 `scripts/font_check.mjs`；對應的 review 文件在 `/workspace/03-deliverables/docs/24points/ui-controls-review-1.0.md`。
 
 `test:parity` 需要 TSP 源碼（預設 `/home/agent/games/Trimui Smart Pro/Ports/24Points/game`，可用 `TSP_GAME_DIR` 覆寫）；它不會改動那份源碼，只 import。

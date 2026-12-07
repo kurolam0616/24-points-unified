@@ -26,7 +26,13 @@ npm test                       # 邏輯測試
 npm run test:parity            # 與 TSP Python 原版對照（1820 手牌全表）
 npm run shot                   # 瀏覽器冒煙測試 + 截圖（evidence/）
 npm run shot:single            # 同一套檢查跑 file:// 單檔版
-npm run verify                 # test + build + 兩個 shot
+
+npm run font:check             # 每個會畫出的字元都在內嵌字型裡
+npm run gate:geometry          # 幾何／mm／觸控目標門檻
+npm run gate:fit               # 中英 × 精細/觸控 × 4 解析度的逐字貼合
+npm run gate:behaviour         # 死輸入／靜音可見／裝置提示／結算防誤觸
+
+npm run verify                 # 以上全部（CI 跑同一串）
 ```
 
 桌面與手機殼：
@@ -69,7 +75,8 @@ tests/           邏輯測試（node --test，直接跑 .ts）
 | 項目 | 結果 |
 |---|---|
 | 邏輯測試（11 項） | 全過 |
-| 版面／字級回歸（中英 × 4 解析度） | 0 溢出；報告見 `03-deliverables/docs/24points/ui-controls-review-1.0.md` |
+| 版面／字級回歸（中英 × 觸控精細 × 4 解析度，272 個標籤） | 0 溢出；報告見 `03-deliverables/docs/24points/ui-controls-review-1.0.md` |
+| 字型覆蓋 | 269/269 字元都在內嵌字型（NotoTC 子集 + NotoSym 符號） |
 | 與 TSP 原版對照 | 1820/1820 手牌一致、19/19 求值例子一致 |
 | 網頁 `dist/` 冒煙（19 檢查） | 全過，`evidence/01…11` |
 | 單檔 `file://` 冒煙 | 同一套檢查全過（不含 service worker 那 3 項） |
@@ -82,7 +89,7 @@ tests/           邏輯測試（node --test，直接跑 .ts）
 
 ## 素材來源
 
-- 字型：`NotoSansTC-Regular/Bold.ttf`（TSP 版的 CJK 子集，~60KB/個）
+- 字型：`src/assets/fonts/` 四個檔 —— `NotoTC-{Regular,Bold}.otf`（Noto Sans CJK TC 子集，含全角標點）與 `NotoSym-{Regular,Bold}.ttf`（DejaVu 子集，只有 ♠♥♦♣ ✓ ✕ ✦）；由 `npm run font:build` 從「原始碼會畫出的字元」重新生成
 - 音效：`select_change / select_confirm / get_item / mission_fail / mission_clear`（TSP 版 WAV，已轉 AAC）
 - 色票：TSP `constants.py` 的 Flutter 主題（深藍 #1a1a2e／金 #ffd54f／綠 #43a047…）
 
