@@ -83,9 +83,30 @@ tests/           邏輯測試（node --test，直接跑 .ts）
 | PWA 離線 | 裝好 SW 後**斷網重載仍可玩**，`evidence/11-offline-pwa.png` |
 | Linux 桌面版實際啟動 | 已用 xvfb 跑起，`evidence/10-desktop-linux.png` |
 | Windows exe | 已打包（含 .ico），**未在 Windows 機器上啟動過** |
-| Android APK | 專案已生成，**未在本機編譯過**（缺 JDK/SDK）；CI 會產出 |
+| Android APK | 已編譯並上傳 release（`24points-android-v1.1.0-debug.apk`, 4.65 MB）；manifest／簽章／內嵌 web assets 已驗，未在裝置啟動 |
 
 誠實標註：Windows 與 Android 兩個產物是「打包得出來」而不是「在這台機器上跑過」。第一次在真機／真 Windows 上開，請當作首測。
+
+## Android 建置實測（本機可重現）
+
+```bash
+# 一次性
+apt-get install -y openjdk-21-jdk-headless
+curl -sSL -o cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
+python3 -c "import zipfile;zipfile.ZipFile('cmdtools.zip').extractall('/opt/android-sdk/cmdline-tools')"
+chmod -R +x /opt/android-sdk/cmdline-tools/latest/bin
+yes | sdkmanager --licenses
+sdkmanager 'platform-tools' 'platforms;android-37.0' 'build-tools;37.0.0'
+
+# 每次
+export ANDROID_HOME=/opt/android-sdk JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+printf 'sdk.dir=/opt/android-sdk\n' > android/local.properties
+npm run build && npx cap sync android
+cd android && ./gradlew --no-daemon assembleDebug   # 48 s
+# -> android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+兩個坑：平台套件名是 `platforms;android-37.0`（不是 `android-37`）；`local.properties` 不入庫（已在 `.gitignore`）。
 
 ## 素材來源
 
