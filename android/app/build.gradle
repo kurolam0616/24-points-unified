@@ -11,9 +11,14 @@ android {
     namespace = "com.kurolam.points24"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.kurolam.points24"
+        // Two ids ship from this one source:
+        //   default  com.kurolam.points24      (same as the old Flutter app; needs that one uninstalled once)
+        //   override com.kurolam.points24.web  (-PappId=... ) installs alongside it, no conflict
+        def appIdOverride = project.findProperty('appId')
+        applicationId appIdOverride ?: "com.kurolam.points24"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 3
+        def vcOverride = project.findProperty('vc')
+        versionCode vcOverride != null ? vcOverride.toInteger() : 3
         versionName "1.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

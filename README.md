@@ -83,7 +83,7 @@ tests/           邏輯測試（node --test，直接跑 .ts）
 | PWA 離線 | 裝好 SW 後**斷網重載仍可玩**，`evidence/11-offline-pwa.png` |
 | Linux 桌面版實際啟動 | 已用 xvfb 跑起，`evidence/10-desktop-linux.png` |
 | Windows exe | 已打包（含 .ico），**未在 Windows 機器上啟動過** |
-| Android APK | 已編譯並上傳 release（`24points-android-v1.1.0-debug.apk`, 4.65 MB）；manifest／簽章／內嵌 web assets 已驗，未在裝置啟動 |
+| Android APK | 已編譯並上傳 release（正名版 + 並存版，各 1.98 MB，`assembleRelease` 簽章）；manifest／簽章／內嵌 web assets／自適應圖示已驗，未在裝置啟動 |
 
 誠實標註：Windows 與 Android 兩個產物是「打包得出來」而不是「在這台機器上跑過」。第一次在真機／真 Windows 上開，請當作首測。
 
@@ -130,14 +130,27 @@ Android APK 用固定 keystore 簽章（SHA-256 `77:AD:03:CD:…:E4:D0`，RSA 40
 ```bash
 export ANDROID_HOME=/opt/android-sdk JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 npm run build && npx cap sync android
-cd android && ./gradlew --no-daemon assembleRelease
-# -> app/build/outputs/apk/release/app-release.apk
+cd android
+
+# 正名版本（套件 com.kurolam.points24；需要先卸載舊 Flutter 版）
+./gradlew --no-daemon assembleRelease
+
+# 並存版本（套件 com.kurolam.points24.web；與舊版共存、不會撞）
+./gradlew --no-daemon assembleRelease -PappId=com.kurolam.points24.web -Pvc=1
 ```
 
-**換版安裝**：舊的 Flutter 版（1.0.0）是另一把除錯簽章但同一個套件名，Android 會拒絕覆蓋 →
-先卸載 `com.kurolam.points24` 再裝。裝過本版之後，同一把 key 簽的更新可以直接覆蓋。
+兩個 id 由同一份源碼出，差別只在 `appId` / `vc` 這兩個 gradle property（見 `android/app/build.gradle`）。
 
-## 素材來源
+**為甚麼需要兩個**：舊 Flutter 版佔用了 `com.kurolam.points24` 但簽章不同，Android 拒絕跨簽章覆蓋
+（`INSTALL_FAILED_UPDATE_INCOMPATIBLE`＝「套件與現有的套件發生衝突」）。要嘛卸載舊版，要嘛換個套件名並存。
+
+## 圖示的坑（已修）
+
+`ic_launcher_foreground.png` 最初是全黑的方塊：`scripts/icons.mjs` 在合成自適應圖示時，把
+`[0:v]`（透明畫布）當成原圖來縮放，原圖其實是 `[1:v]`。結果 Android 8+ 的桌面圖示全黑。
+現在已用 `[1:v]`，並在 APK 內驗證前景層含 logo（顏色分佈：navy / 白卡 / 紅框）。
+
+## 素材來源## 素材來源
 
 - 圖示：`assets/branding/icon-1024.png`（沿用中的商標，由舊 Flutter APK 取回）
 - 字型：`src/assets/fonts/` 四個檔 —— `NotoTC-{Regular,Bold}.otf`（Noto Sans CJK TC 子集，含全角標點）與 `NotoSym-{Regular,Bold}.ttf`（DejaVu 子集，只有 ♠♥♦♣ ✓ ✕ ✦）；由 `npm run font:build` 從「原始碼會畫出的字元」重新生成

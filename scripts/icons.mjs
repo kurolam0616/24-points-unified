@@ -38,9 +38,12 @@ function png(size, out) {
 function adaptive(size, out, content = 0.76) {
   mkdirSync(dirname(out), { recursive: true });
   const inner = Math.round(size * content);
+  // NOTE: input 0 is the transparent canvas (lavfi), input 1 is the artwork.
+  // Using [0:v] here (the canvas) rendered the whole foreground black — the
+  // launcher then showed a black square, which is exactly what shipped once.
   const filter = [
+    `[1:v]scale=${inner}:${inner}:flags=lanczos[ic]`,
     `color=c=black@0.0:s=${size}x${size}:d=1[bg]`,
-    `[0:v]scale=${inner}:${inner}:flags=lanczos[ic]`,
     `[bg][ic]overlay=(W-w)/2:(H-h)/2:format=auto`,
   ].join(';');
   run(['-f', 'lavfi', '-i', `color=c=black@0.0:s=${size}x${size}:d=1`, '-i', SRC,
