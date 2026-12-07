@@ -270,22 +270,86 @@ export function drawButton(ctx: CanvasRenderingContext2D, r: Rect, o: ButtonOpts
   });
 }
 
-/** Pill used by the top bar (round / remaining / score / streak). */
-export function drawPill(
+export interface PillOpts {
+  label: string;
+  size: number;
+  color: string;
+  bg: string;
+  bold?: boolean;
+  h: number;
+  minW?: number;
+}
+
+/** Width a pill will occupy, so the top bar can be composed before it is drawn. */
+export function pillWidth(ctx: CanvasRenderingContext2D, o: PillOpts): number {
+  const padX = o.size * 0.7;
+  return Math.max(o.minW ?? 0, measure(ctx, o.label, o.size, o.bold ?? false) + padX * 2);
+}
+
+/** Pill used by the top bar (round / remaining / score / streak). Returns its rect. */
+export function drawPill(ctx: CanvasRenderingContext2D, x: number, y: number, o: PillOpts): Rect {
+  const w = pillWidth(ctx, o);
+  const r: Rect = { x, y, w, h: o.h };
+  fillRound(ctx, r, r.h / 2, o.bg);
+  drawText(ctx, o.label, {
+    size: o.size,
+    color: o.color,
+    x: r.x + w / 2,
+    y: r.y + r.h / 2,
+    align: 'center',
+    baseline: 'middle',
+    bold: o.bold ?? false,
+  });
+  return r;
+}
+
+/** Speaker icon (font-free, so it renders on every platform and language). */
+export function drawSpeaker(
   ctx: CanvasRenderingContext2D,
-  right: number,
-  y: number,
-  label: string,
-  size: number,
+  r: Rect,
+  muted: boolean,
   color: string,
-  bg: string,
-  bold = false,
-): number {
-  const padX = size * 0.7;
-  const w = measure(ctx, label, size, bold) + padX * 2;
-  const h = size * 1.9;
-  const r: Rect = { x: right - w, y, w, h };
-  fillRound(ctx, r, h / 2, bg);
-  drawText(ctx, label, { size, color, x: r.x + w / 2, y: r.y + h / 2, align: 'center', baseline: 'middle', bold });
-  return r.x - size * 0.6; // next pill's right edge
+  lineWidth = 2,
+): void {
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  const k = Math.min(r.w, r.h) / 2;
+  const base = cx - k * 0.55;
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // cone
+  ctx.beginPath();
+  ctx.moveTo(base, cy - k * 0.18);
+  ctx.lineTo(base + k * 0.34, cy - k * 0.18);
+  ctx.lineTo(cx - k * 0.06, cy - k * 0.62);
+  ctx.lineTo(cx - k * 0.06, cy + k * 0.62);
+  ctx.lineTo(base + k * 0.34, cy + k * 0.18);
+  ctx.lineTo(base, cy + k * 0.18);
+  ctx.closePath();
+  ctx.fill();
+
+  if (muted) {
+    // a single slash across the cone
+    ctx.beginPath();
+    ctx.moveTo(base + k * 0.15, cy + k * 0.55);
+    ctx.lineTo(cx + k * 0.62, cy - k * 0.55);
+    ctx.stroke();
+  } else {
+    // two arcs
+    for (const [rr, a0] of [
+      [k * 0.62, -0.9],
+      [k * 0.95, -1.05],
+    ] as const) {
+      ctx.beginPath();
+      ctx.arc(cx - k * 0.06, cy, rr, a0, -a0);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }

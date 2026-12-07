@@ -86,5 +86,6 @@ if ('serviceWorker' in navigator && globalThis.location?.protocol.startsWith('ht
   version: 1,
   store: () => store.value,
   state: () => app.snapshot(),
+  fit: () => app.fit(),
   layout: () => app.layoutRef,
 };

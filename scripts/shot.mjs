@@ -248,15 +248,22 @@ const clickAt = async (page, r) => {
       await page.waitForTimeout(90);
       st = await stateOf();
     }
-    if (st.locked) await page.waitForTimeout(st.advanceDelay + 200);
+    if (st.locked) await page.waitForTimeout(st.advanceDelay + 40);
   }
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(40);
   const state = await page.evaluate(() => globalThis.__24points.state());
   check(state.gameOver === true, `a full deck reaches game over (round ${state.round}, score ${state.score})`);
   await page.screenshot({ path: join(out, '09-game-over.png') });
 
+  // The results card arms itself for 350 ms so the last submit cannot skip it.
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(80);
+  const stillOver = await page.evaluate(() => globalThis.__24points.state());
+  check(stillOver.gameOver === true, 'a press in the first 350 ms does not skip the results');
+
+  await page.waitForTimeout(420);
   await page.keyboard.press('Space'); // restart
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(180);
   const after = await page.evaluate(() => globalThis.__24points.state());
   check(after.gameOver === false && after.round === 1, 'the game-over card restarts a new deck');
   check(errors.length === 0, `full game: no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);

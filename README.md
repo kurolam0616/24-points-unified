@@ -69,8 +69,9 @@ tests/           邏輯測試（node --test，直接跑 .ts）
 | 項目 | 結果 |
 |---|---|
 | 邏輯測試（11 項） | 全過 |
+| 版面／字級回歸（中英 × 4 解析度） | 0 溢出；報告見 `03-deliverables/docs/24points/ui-controls-review-1.0.md` |
 | 與 TSP 原版對照 | 1820/1820 手牌一致、19/19 求值例子一致 |
-| 網頁 `dist/` 冒煙（18 檢查） | 全過，`evidence/01…09` |
+| 網頁 `dist/` 冒煙（19 檢查） | 全過，`evidence/01…11` |
 | 單檔 `file://` 冒煙 | 同一套檢查全過（不含 service worker 那 3 項） |
 | PWA 離線 | 裝好 SW 後**斷網重載仍可玩**，`evidence/11-offline-pwa.png` |
 | Linux 桌面版實際啟動 | 已用 xvfb 跑起，`evidence/10-desktop-linux.png` |
