@@ -123,26 +123,32 @@ Android 自適應圖示：前景取圖示的 76% 置中（留邊避免圓形遮�
 
 ## 簽章與安裝
 
-Android APK 用固定 keystore 簽章（SHA-256 `77:AD:03:CD:…:E4:D0`，RSA 4096，效期至 2054），憑證放在
-`/home/agent/.hermes/home/keystores/24points-release.jks`，密碼在同目錄 `24points-keystore.txt`（600）。
-`android/keystore.properties` 讀它（已 gitignore，不入庫）。
+Android APK 用固定的 release keystore 簽章（RSA 4096，效期至 2054）。keystore 本身**不入庫**，
+放在 repo 之外，由 `android/keystore.properties` 指向（該檔亦已 gitignore）：
+
+```properties
+storeFile=/absolute/path/to/24points-release.jks
+storePassword=...
+keyAlias=24points
+keyPassword=...
+```
 
 ```bash
-export ANDROID_HOME=/opt/android-sdk JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+export ANDROID_HOME=/path/to/android-sdk JAVA_HOME=/path/to/jdk
 npm run build && npx cap sync android
 cd android
 
-# 正名版本（套件 com.kurolam.points24；需要先卸載舊 Flutter 版）
+# 正名版本（套件 com.kurolam.points24；舊版若換過簽章需先卸載）
 ./gradlew --no-daemon assembleRelease
 
-# 並存版本（套件 com.kurolam.points24.web；與舊版共存、不會撞）
+# 並存版本（套件 com.kurolam.points24.web；與其他同類套件共存、不會撞）
 ./gradlew --no-daemon assembleRelease -PappId=com.kurolam.points24.web -Pvc=1
 ```
 
 兩個 id 由同一份源碼出，差別只在 `appId` / `vc` 這兩個 gradle property（見 `android/app/build.gradle`）。
 
-**為甚麼需要兩個**：舊 Flutter 版佔用了 `com.kurolam.points24` 但簽章不同，Android 拒絕跨簽章覆蓋
-（`INSTALL_FAILED_UPDATE_INCOMPATIBLE`＝「套件與現有的套件發生衝突」）。要嘛卸載舊版，要嘛換個套件名並存。
+**為甚麼需要兩個**：舊版佔用了 `com.kurolam.points24` 但簽章不同時，Android 會拒絕跨簽章覆蓋
+（`INSTALL_FAILED_UPDATE_INCOMPATIBLE`＝「套件與現有的套件發生衝突」）。要嘛卸載舊版，要嘛換套件名並存。
 
 ## 圖示的坑（已修）
 
@@ -154,9 +160,13 @@ cd android
 
 - 圖示：`assets/branding/icon-1024.png`（沿用中的商標，由舊 Flutter APK 取回）
 - 字型：`src/assets/fonts/` 四個檔 —— `NotoTC-{Regular,Bold}.otf`（Noto Sans CJK TC 子集，含全角標點）與 `NotoSym-{Regular,Bold}.ttf`（DejaVu 子集，只有 ♠♥♦♣ ✓ ✕ ✦）；由 `npm run font:build` 從「原始碼會畫出的字元」重新生成
-- 音效：`select_change / select_confirm / get_item / mission_fail / mission_clear`（TSP 版 WAV，已轉 AAC）
+- 音效：`select_change / select_confirm / get_item / mission_fail / mission_clear`（TSP 版 WAV，已轉 AAC）— 授權狀態見 [`docs/ASSET-PROVENANCE.md`](docs/ASSET-PROVENANCE.md)
 - 色票：TSP `constants.py` 的 Flutter 主題（深藍 #1a1a2e／金 #ffd54f／綠 #43a047…）
 
 ## 與舊版（GB／PICO-8／Batocera／Flutter）的關係
 
 舊版各自有細節差異。此版只認 `RULES.md`；GB 版因硬體限制採不同輸入（實體按鍵、單色），屬「介面受限的移植」而不是規則分叉。日後要改規則，改 `RULES.md` + `src/core/*` + 重跑 `test:parity`，四個產物一起重建。
+
+## 授權
+
+程式碼與商標：MIT（見 [LICENSE](LICENSE)）。內附字型與音效的授權狀態見 [docs/ASSET-PROVENANCE.md](docs/ASSET-PROVENANCE.md)。
