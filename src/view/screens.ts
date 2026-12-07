@@ -513,7 +513,7 @@ export class App {
       });
     });
 
-    const langLabel = `${tr(this.lang, 'lang_label')}: ${this.lang === 'zh' ? '中文' : 'English'}`;
+    const langLabel = `${tr(this.lang, 'lang_label')} ${this.lang === 'zh' ? '中文' : 'English'}`;
     const langSize = m.tagSize * 0.95;
     const langW = measure(this.ctx, langLabel, langSize) + 32;
     const langR: Rect = { x: cx - langW / 2, y: L.bottom - m.itemGap * 0.9, w: langW, h: langSize * 2.1 };

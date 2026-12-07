@@ -190,7 +190,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, r: Rect, o: CardOpts): v
   if (o.used) {
     ctx.save();
     roundRect(ctx, r, 12 * k);
-    ctx.fillStyle = 'rgba(26,26,46,0.6)';
+    ctx.fillStyle = 'rgba(26,26,46,0.46)';
     ctx.fill();
     ctx.restore();
     drawText(ctx, '✓', {
