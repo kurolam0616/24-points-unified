@@ -21,3 +21,8 @@ android/app/src/main/assets/capacitor.config.json
 *.log
 .vscode/
 .idea/
+
+# Signing secrets
+keystore.properties
+*.jks
+*.keystore

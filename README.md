@@ -108,8 +108,38 @@ cd android && ./gradlew --no-daemon assembleDebug   # 48 s
 
 兩個坑：平台套件名是 `platforms;android-37.0`（不是 `android-37`）；`local.properties` 不入庫（已在 `.gitignore`）。
 
+## 品牌圖示
+
+全部圖示（PWA 192/512、apple-touch、Electron PNG/ICO、Android 五個密度 + 自適應前景）都由同一個檔生成：
+
+```
+assets/branding/icon-1024.png     # 沿用的霓虹像素風「24 + 四張牌」商標
+npm run icons                     # 重新生成所有尺寸
+```
+
+那張原圖原本藏在舊 Flutter APK 的 `assets/flutter_assets/assets/icon/app-icon.png`（1024×1024），現已入庫成為唯一來源；TSP 掌機版的 300×300 圖示另存 `assets/branding/icon-tsp-port-300.png` 作參考。
+
+Android 自適應圖示：前景取圖示的 76% 置中（留邊避免圓形遮罩切到紅框），背景色 `#052651`（由原圖取樣）。
+
+## 簽章與安裝
+
+Android APK 用固定 keystore 簽章（SHA-256 `77:AD:03:CD:…:E4:D0`，RSA 4096，效期至 2054），憑證放在
+`/home/agent/.hermes/home/keystores/24points-release.jks`，密碼在同目錄 `24points-keystore.txt`（600）。
+`android/keystore.properties` 讀它（已 gitignore，不入庫）。
+
+```bash
+export ANDROID_HOME=/opt/android-sdk JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+npm run build && npx cap sync android
+cd android && ./gradlew --no-daemon assembleRelease
+# -> app/build/outputs/apk/release/app-release.apk
+```
+
+**換版安裝**：舊的 Flutter 版（1.0.0）是另一把除錯簽章但同一個套件名，Android 會拒絕覆蓋 →
+先卸載 `com.kurolam.points24` 再裝。裝過本版之後，同一把 key 簽的更新可以直接覆蓋。
+
 ## 素材來源
 
+- 圖示：`assets/branding/icon-1024.png`（沿用中的商標，由舊 Flutter APK 取回）
 - 字型：`src/assets/fonts/` 四個檔 —— `NotoTC-{Regular,Bold}.otf`（Noto Sans CJK TC 子集，含全角標點）與 `NotoSym-{Regular,Bold}.ttf`（DejaVu 子集，只有 ♠♥♦♣ ✓ ✕ ✦）；由 `npm run font:build` 從「原始碼會畫出的字元」重新生成
 - 音效：`select_change / select_confirm / get_item / mission_fail / mission_clear`（TSP 版 WAV，已轉 AAC）
 - 色票：TSP `constants.py` 的 Flutter 主題（深藍 #1a1a2e／金 #ffd54f／綠 #43a047…）
