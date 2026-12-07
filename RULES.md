@@ -134,4 +134,4 @@ npm run shot:single # 同一套檢查跑單檔離線版（file://）
 
 版面與用字的回歸門檻在 repo 內 `scripts/gates/`（幾何、逐字貼合、行為探針），字型覆蓋在 `scripts/font_check.mjs`；對應的 review 文件在 `/workspace/03-deliverables/docs/24points/ui-controls-review-1.0.md`。
 
-`test:parity` 需要 TSP 源碼（預設 `/home/agent/games/Trimui Smart Pro/Ports/24Points/game`，可用 `TSP_GAME_DIR` 覆寫）；它不會改動那份源碼，只 import。
+`test:parity` 需要 TSP 原版源碼（不在本 repo 內）：把 `TSP_GAME_DIR` 指到那份 `game/` 目錄即可，例如 `TSP_GAME_DIR="<path>/Ports/24Points/game" npm run test:parity`。它不會改動那份源碼，只 import。

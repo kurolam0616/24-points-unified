@@ -11,10 +11,14 @@ import json
 import os
 import sys
 
-TSP_GAME = os.environ.get(
-    "TSP_GAME_DIR",
-    "/home/agent/games/Trimui Smart Pro/Ports/24Points/game",
-)
+TSP_GAME = os.environ.get("TSP_GAME_DIR", "")
+if not TSP_GAME or not os.path.isdir(TSP_GAME):
+    sys.stderr.write(
+        "Set TSP_GAME_DIR to the game/ directory of the original TSP build, e.g.\n"
+        '  TSP_GAME_DIR="<path>/Ports/24Points/game" npm run test:parity\n'
+        "That build is not part of this repository; it is the reference this port is checked against.\n"
+    )
+    raise SystemExit(2)
 sys.path.insert(0, TSP_GAME)
 
 from solver import has_solution, solve  # noqa: E402
