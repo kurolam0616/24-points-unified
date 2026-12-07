@@ -1,0 +1,92 @@
+name: release
+
+# One source, four artefacts: web zip, single-file HTML, Android APK, desktop
+# Linux + Windows builds. Every job runs the same logic tests; the web job also
+# runs the Playwright self-check against the real build.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run icons
+      - run: npm test
+      - run: npm run build:all
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/shot.mjs dist
+      - run: node scripts/shot.mjs dist-single
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 24points-web
+          path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 24points-single-file
+          path: dist-single/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 24points-screenshots
+          path: evidence/
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run build
+      - run: npx cap sync android
+      - run: chmod +x android/gradlew
+      # Debug-signed so the APK installs straight away. For the Play Store, add a
+      # keystore and switch this to assembleRelease with a signingConfig.
+      - run: cd android && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 24points-android
+          path: android/app/build/outputs/apk/**/*.apk
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux
+          - os: windows-latest
+            target: win
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run build
+      - run: node scripts/desktop.mjs ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 24points-desktop-${{ matrix.target }}
+          path: |
+            out/*.tar.gz
+            out/*.zip

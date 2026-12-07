@@ -1,0 +1,89 @@
+# 24 點 全牌挑戰 — 多平台版
+
+一套 TypeScript 原始碼，四個可出貨的形態：
+
+| 目標 | 產物 | 怎麼開 |
+|---|---|---|
+| 網頁直接玩 | `dist/` | 任何靜態伺服器（GitHub Pages／itch.io／Gitea Pages） |
+| 離線單檔 | `dist-single/index.html`（約 270KB） | **雙擊即玩**，桌面與手機都行 |
+| 離線手機 App | `android/app/build/outputs/apk/debug/app-debug.apk` | 側載安裝（另可加到主畫面當 PWA） |
+| 離線桌面 | `out/24points-linux-x64/`（tar.gz 102MB）<br>`out/24points-win32-x64/24points.exe`（zip 110MB） | 解壓即用，不需安裝、不需網路 |
+
+規則與操作以 **TSP 版（TrimUI Smart Pro）** 為準，全文在 [`RULES.md`](./RULES.md)。這一版不再有「哪個版本才是對」的問題：其他版本的行為若與 `RULES.md` 不同，就是那個版本要改。
+
+## 快速開始
+
+```bash
+npm install --include=dev      # 注意：本機 npm 設了 omit=dev，要明寫
+npm run icons                  # 生成 PNG／ICO／Android 圖示
+npm run dev                    # http://localhost:5173 熱更新
+
+npm run build                  # → dist/（web / PWA / Android / 桌面共用）
+npm run build:single           # → dist-single/index.html（離線單檔）
+npm run build:all
+
+npm test                       # 邏輯測試
+npm run test:parity            # 與 TSP Python 原版對照（1820 手牌全表）
+npm run shot                   # 瀏覽器冒煙測試 + 截圖（evidence/）
+npm run shot:single            # 同一套檢查跑 file:// 單檔版
+npm run verify                 # test + build + 兩個 shot
+```
+
+桌面與手機殼：
+
+```bash
+npm run desktop:linux          # out/24points-linux-x64/ + .tar.gz
+npm run desktop:win            # out/24points-win32-x64/ + .zip（不需 wine）
+npm run android:add            # 一次性：scaffold android/
+npm run android:sync           # 把最新 dist/ 複製進 APK 專案
+npm run android:apk            # 需要 JDK 17 + Android SDK
+```
+
+沒有 JDK／SDK／rust 的機器上：`android:apk` 交給 CI；桌面版用 `@electron/packager`，它只下載目標平台的 Electron runtime，Linux 上可以直接做出 Windows 版 exe。
+
+## 目錄
+
+```
+src/core/        純邏輯，零 DOM：cards / builder / parser / solver / game / i18n / rng
+src/platform/    storage（localStorage+fallback）/ audio（WebAudio 解鎖）/ input（鍵盤+手掣+pointer）
+src/view/        layout（橫向 1280×720、直向 720×1280）/ draw（Canvas 2D）/ screens（狀態機）
+src/assets/      TSP 的字型與音效（音效已轉 AAC 48k 單聲道）
+shells/electron/ 桌面板唯一的檔（main.cjs），零遊戲邏輯
+android/         Capacitor 專案（webDir=dist）
+scripts/         parity（Python 對照）/ shot（Playwright）/ desktop / android / icons
+tests/           邏輯測試（node --test，直接跑 .ts）
+```
+
+## 設計約定（四平台共用的硬規則）
+
+1. **只有一份 `dist/`。** 桌面殼、APK、PWA 都是它的容器；任何平台分叉都視為 bug。
+2. **執行期零網路。** 字型、音效全部內嵌或隨包；桌面殼用 `onBeforeRequest` 取消所有 http(s)。
+3. **存檔一層抽象。** localStorage + schema 版本 + 壞值退回預設；不可用時在標題頁明示「不保存」。
+4. **輸入抽象成動作。** 鍵盤、手掣、觸控都只產生 `confirm/back/remove/pause/mute/submit/undo/clear/上下左右`，遊戲邏輯永不認識裝置。
+5. **固定參考版面 + 等比居中。** 不靠自適應排版，避免桌面→手機版面崩壞。
+6. **音訊在手勢後解鎖**，失敗即靜音，永不影響遊戲。
+7. **`?seed=N` 決定牌序**，讓 bug、截圖、對照可重現。
+
+## 驗證狀態
+
+| 項目 | 結果 |
+|---|---|
+| 邏輯測試（11 項） | 全過 |
+| 與 TSP 原版對照 | 1820/1820 手牌一致、19/19 求值例子一致 |
+| 網頁 `dist/` 冒煙（15 檢查） | 全過，`evidence/01…09` |
+| 單檔 `file://` 冒煙 | 同一套 15 檢查全過 |
+| Linux 桌面版實際啟動 | 已用 xvfb 跑起，`evidence/10-desktop-linux.png` |
+| Windows exe | 已打包（含 .ico），**未在 Windows 機器上啟動過** |
+| Android APK | 專案已生成，**未在本機編譯過**（缺 JDK/SDK）；CI 會產出 |
+
+誠實標註：Windows 與 Android 兩個產物是「打包得出來」而不是「在這台機器上跑過」。第一次在真機／真 Windows 上開，請當作首測。
+
+## 素材來源
+
+- 字型：`NotoSansTC-Regular/Bold.ttf`（TSP 版的 CJK 子集，~60KB/個）
+- 音效：`select_change / select_confirm / get_item / mission_fail / mission_clear`（TSP 版 WAV，已轉 AAC）
+- 色票：TSP `constants.py` 的 Flutter 主題（深藍 #1a1a2e／金 #ffd54f／綠 #43a047…）
+
+## 與舊版（GB／PICO-8／Batocera／Flutter）的關係
+
+舊版各自有細節差異。此版只認 `RULES.md`；GB 版因硬體限制採不同輸入（實體按鍵、單色），屬「介面受限的移植」而不是規則分叉。日後要改規則，改 `RULES.md` + `src/core/*` + 重跑 `test:parity`，四個產物一起重建。

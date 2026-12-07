@@ -1,0 +1,58 @@
+:root {
+  color-scheme: dark;
+  --bg: #12121f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+  /* No text selection or long-press menus while playing. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* Respect notches on phones. */
+  overscroll-behavior: none;
+}
+
+body {
+  display: block;
+  font-family: 'NotoTC', system-ui, sans-serif;
+}
+
+#game {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  touch-action: none;
+  outline: none;
+}
+
+@font-face {
+  font-family: 'NotoTC';
+  src: url('./assets/fonts/NotoTC-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'NotoTC';
+  src: url('./assets/fonts/NotoTC-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: block;
+}
+
+noscript {
+  color: #e0e0e0;
+  font-family: system-ui, sans-serif;
+  display: block;
+  padding: 24px;
+}
